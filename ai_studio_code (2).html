@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Safe & Clean Environment App</title>
+    <style>
+        body {
+            font-family: 'Segoe UI', Arial, sans-serif;
+            background-color: #e0f2f1;
+            display: flex;
+            justify-content: center;
+            padding: 20px;
+        }
+        .app-card {
+            background: white;
+            width: 100%;
+            max-width: 450px;
+            padding: 25px;
+            border-radius: 15px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+        }
+        h1 { color: #2e7d32; text-align: center; }
+        
+        .tip-box {
+            background: #f1f8e9;
+            padding: 15px;
+            border-radius: 10px;
+            border: 1px solid #c5e1a5;
+            margin-bottom: 20px;
+        }
+
+        .task-list { margin-top: 20px; }
+        
+        /* Task Item Styling */
+        .task-item {
+            display: flex;
+            align-items: center;
+            padding: 10px;
+            background: #fff;
+            margin-bottom: 10px;
+            border-bottom: 1px solid #eee;
+            cursor: pointer;
+        }
+
+        .task-item input {
+            width: 20px;
+            height: 20px;
+            margin-right: 15px;
+            cursor: pointer;
+        }
+
+        .completed {
+            text-decoration: line-through;
+            color: #888;
+        }
+
+        .btn {
+            width: 100%;
+            padding: 12px;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            font-weight: bold;
+            margin-top: 10px;
+        }
+        .btn-reset { background: #e57373; color: white; }
+        .btn-reset:hover { background: #d32f2f; }
+    </style>
+</head>
+<body>
+
+<div class="app-card">
+    <h1>🌍 Eco Tracker</h1>
+    
+    <div class="tip-box">
+        <strong>Aaj ka Mashwara:</strong>
+        <p id="tipText">Loading tip...</p>
+    </div>
+
+    <div class="task-list" id="taskContainer">
+        <!-- Tasks will be injected here -->
+    </div>
+
+    <button class="btn btn-reset" onclick="resetApp()">Sab Khatam Karein (Reset)</button>
+</div>
+
+<script>
+    // 1. Data
+    const myTips = [
+        "Kachra hamesha Dustbin mein phenkein.",
+        "Bijli bachane ke liye faltu lights band rakhein.",
+        "Plastic bags ka istemal kam se kam karein.",
+        "Paani zaya na karein.",
+        "Mahol ko saaf rakhne ke liye ek pauda lagayein."
+    ];
+
+    const myTasks = [
+        "Maine aaj gali mein kachra nahi phenka.",
+        "Maine aaj plastic bag ka use nahi kiya.",
+        "Maine aaj paude ko paani diya.",
+        "Maine kachra dustbin mein dala."
+    ];
+
+    // 2. Functions
+    function loadApp() {
+        // Show random tip
+        const randomTip = myTips[Math.floor(Math.random() * myTips.length)];
+        document.getElementById('tipText').innerText = randomTip;
+
+        // Load Tasks
+        const container = document.getElementById('taskContainer');
+        const savedData = JSON.parse(localStorage.getItem('ecoData')) || {};
+
+        container.innerHTML = ""; // Clear old data
+        myTasks.forEach((task, index) => {
+            const isChecked = savedData[index] ? 'checked' : '';
+            const textClass = savedData[index] ? 'completed' : '';
+
+            container.innerHTML += `
+                <div class="task-item">
+                    <input type="checkbox" id="check-${index}" ${isChecked} onchange="updateTask(${index})">
+                    <label for="check-${index}" id="label-${index}" class="${textClass}">${task}</label>
+                </div>
+            `;
+        });
+    }
+
+    function updateTask(index) {
+        const checkbox = document.getElementById(`check-${index}`);
+        const label = document.getElementById(`label-${index}`);
+        
+        // Update styling
+        if (checkbox.checked) {
+            label.classList.add('completed');
+        } else {
+            label.classList.remove('completed');
+        }
+
+        // Save to memory
+        let savedData = JSON.parse(localStorage.getItem('ecoData')) || {};
+        savedData[index] = checkbox.checked;
+        localStorage.setItem('ecoData', JSON.stringify(savedData));
+    }
+
+    function resetApp() {
+        if(confirm("Kya aap saara record saaf karna chahte hain?")) {
+            localStorage.removeItem('ecoData');
+            loadApp();
+        }
+    }
+
+    // Start App
+    window.onload = loadApp;
+</script>
+
+</body>
+</html>
